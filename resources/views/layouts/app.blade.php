@@ -31,6 +31,14 @@
             <main>
                 {{ $slot }}
             </main>
+
+            <!-- Developer Watermark -->
+            <footer class="w-full border-t border-gray-200 bg-white mt-auto py-2 px-4 text-center text-xs text-gray-400">
+                Built by
+                <a href="mailto:rrravikumarrohith@gmail.com" class="text-gray-500 hover:text-gray-700 font-medium transition">R. ROHITH</a>
+                &nbsp;·&nbsp;
+                <a href="https://github.com/RRROHITH13" target="_blank" class="text-gray-500 hover:text-gray-700 font-medium transition">github.com/RRROHITH13</a>
+            </footer>
         </div>
     </body>
 </html>
