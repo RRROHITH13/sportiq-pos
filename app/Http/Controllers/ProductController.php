@@ -83,6 +83,10 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
+        if (\App\Models\SaleItem::where('product_id', $product->id)->exists()) {
+            return redirect()->route('products.index')->with('error', 'Cannot delete product: it is linked to past sales. Consider setting stock to 0 instead.');
+        }
+
         $product->delete();
         return redirect()->route('products.index')->with('success', 'Product deleted.');
     }

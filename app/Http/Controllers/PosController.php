@@ -227,6 +227,12 @@ class PosController extends Controller
                 ]);
 
                 foreach ($cart['items'] as $item) {
+                    $product = Product::lockForUpdate()->find($item['product_id']);
+                    if (!$product || $product->stock < $item['quantity']) {
+                        $name = $product ? $product->name : 'Unknown Product';
+                        throw new \Exception("Insufficient stock for {$name}. Only " . ($product->stock ?? 0) . " available.");
+                    }
+
                     SaleItem::create([
                         'sale_id'    => $sale->id,
                         'product_id' => $item['product_id'],
@@ -235,8 +241,7 @@ class PosController extends Controller
                         'subtotal'   => $item['subtotal'],
                     ]);
 
-                    Product::where('id', $item['product_id'])
-                        ->decrement('stock', $item['quantity']);
+                    $product->decrement('stock', $item['quantity']);
                 }
             });
 

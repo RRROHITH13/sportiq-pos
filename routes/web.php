@@ -29,8 +29,6 @@ Route::middleware('auth')->group(function () {
         [ProductController::class, 'pdfReport'])->name('products.pdf-report');
     Route::get ('/products/{product}/label-print',
         [ProductController::class, 'labelPrintView'])->name('products.label-print');
-    Route::post('/products/{product}/print-label',
-        [ProductController::class, 'printLabel'])->name('products.print-label');
 
     // ── Categories ────────────────────────────────────────────────────────
     Route::resource('categories', CategoryController::class)->except(['show']);
