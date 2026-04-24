@@ -329,6 +329,7 @@
                         <th>Cashier</th>
                         <th class="center">Items</th>
                         <th class="center">Payment</th>
+                        <th class="right">Discount</th>
                         <th class="right">Total (LKR)</th>
                     </tr>
                 </thead>
@@ -348,12 +349,15 @@
                                 <span class="badge badge-card">💳 Card</span>
                             @endif
                         </td>
+                        <td class="right" style="color:#d97706; font-size:11px;">
+                            {{ $sale->discount > 0 ? '-' . number_format($sale->discount, 2) : '' }}
+                        </td>
                         <td class="right total-amount">{{ number_format($sale->total, 2) }}</td>
                     </tr>
                     @endforeach
                     {{-- Day subtotal --}}
                     <tr class="day-total-row">
-                        <td colspan="5" style="text-align:right;padding-right:12px;">Day Subtotal:</td>
+                        <td colspan="6" style="text-align:right;padding-right:12px;">Day Subtotal:</td>
                         <td class="right">LKR {{ number_format($group['sales']->sum('total'), 2) }}</td>
                     </tr>
                 </tbody>

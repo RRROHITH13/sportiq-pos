@@ -58,6 +58,18 @@
 
   {{-- Totals --}}
   <div class="row total-row">
+    <span>SUBTOTAL:</span>
+    <span>LKR {{ number_format($sale->total + $sale->discount, 2) }}</span>
+  </div>
+
+  @if($sale->discount > 0)
+  <div class="row">
+    <span>DISCOUNT:</span>
+    <span>-LKR {{ number_format($sale->discount, 2) }}</span>
+  </div>
+  @endif
+
+  <div class="row total-row" style="font-size: 14px;">
     <span>TOTAL:</span>
     <span>LKR {{ number_format($sale->total, 2) }}</span>
   </div>

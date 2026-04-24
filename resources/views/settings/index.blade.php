@@ -547,11 +547,12 @@
             lines.push('     @ LKR '+unit+' each');
         });
         lines.push(div());
-        lines.push(twoCol('Sub-total','10600.00'));
-        lines.push(twoCol('TOTAL','10600.00'));
+        lines.push(twoCol('SUBTOTAL','10600.00'));
+        lines.push(twoCol('DISCOUNT','-600.00'));
+        lines.push(twoCol('TOTAL','10000.00'));
         lines.push(div());
-        lines.push(twoCol('Cash Tendered','11000.00'));
-        lines.push(twoCol('Change','400.00'));
+        lines.push(twoCol('Cash Tendered','10000.00'));
+        lines.push(twoCol('Change','0.00'));
         lines.push(div());
         if (footer) lines.push(centre(footer));
         lines.push(centre(d+'  '+t));

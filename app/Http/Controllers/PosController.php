@@ -201,11 +201,22 @@ class PosController extends Controller
             $validated = $request->validate([
                 'payment_method'  => 'required|in:cash,card',
                 'amount_tendered' => 'nullable|numeric|min:0',
+                'discount'        => 'nullable|numeric|min:0',
             ]);
 
-            $isCash = $validated['payment_method'] === 'cash';
-            $amt    = (float) ($validated['amount_tendered'] ?? 0);
-            $total  = (float) $cart['total'];
+            $isCash   = $validated['payment_method'] === 'cash';
+            $amt      = (float) ($validated['amount_tendered'] ?? 0);
+            $discount = (float) ($validated['discount'] ?? 0);
+            $cartTotal = (float) $cart['total'];
+
+            if ($discount > $cartTotal) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Discount cannot be greater than the cart total',
+                ], 422);
+            }
+
+            $total  = round($cartTotal - $discount, 2);
             $change = $isCash ? round($amt - $total, 2) : null;
 
             if ($isCash && $amt < $total) {
@@ -217,10 +228,11 @@ class PosController extends Controller
 
             $sale = null;
 
-            DB::transaction(function () use ($cart, $validated, $isCash, $change, &$sale) {
+            DB::transaction(function () use ($cart, $validated, $isCash, $total, $discount, $change, &$sale) {
                 $sale = Sale::create([
                     'user_id'         => auth()->id(),
-                    'total'           => $cart['total'],
+                    'total'           => $total,
+                    'discount'        => $discount,
                     'payment_method'  => $validated['payment_method'],
                     'amount_tendered' => $isCash ? $validated['amount_tendered'] : null,
                     'change'          => $change,
@@ -253,6 +265,7 @@ class PosController extends Controller
                 'sale_id'  => $sale->id,
                 'sale_ref' => '#' . str_pad($sale->id, 6, '0', STR_PAD_LEFT),
                 'total'    => number_format($sale->total, 2),
+                'discount' => number_format($sale->discount, 2),
                 'payment'  => $validated['payment_method'],
                 'tendered' => $isCash ? number_format($amt, 2)    : null,
                 'change'   => $isCash ? number_format($change, 2) : null,

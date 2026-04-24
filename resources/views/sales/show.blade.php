@@ -80,8 +80,18 @@
 
                 {{-- Totals --}}
                 <div class="mx-6 mb-5 bg-gray-50 rounded-xl px-4 py-3 space-y-1.5 text-sm">
+                    @if($sale->discount > 0)
+                    <div class="flex justify-between text-gray-500 pb-1.5 border-b border-gray-200">
+                        <span>Cart Total</span>
+                        <span>LKR {{ number_format($sale->total + $sale->discount, 2) }}</span>
+                    </div>
+                    <div class="flex justify-between text-yellow-600 pb-1.5 border-b border-gray-200">
+                        <span>Discount</span>
+                        <span>-LKR {{ number_format($sale->discount, 2) }}</span>
+                    </div>
+                    @endif
                     <div class="flex justify-between font-extrabold text-base text-gray-900 pb-1.5 border-b border-gray-200">
-                        <span>Total</span>
+                        <span>Total Paid</span>
                         <span>LKR {{ number_format($sale->total, 2) }}</span>
                     </div>
                     @if($sale->payment_method === 'cash')

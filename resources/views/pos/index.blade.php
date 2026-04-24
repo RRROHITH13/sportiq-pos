@@ -45,9 +45,13 @@
 
                     <div class="flex justify-end mt-3 pt-3 border-t">
                         <div class="text-right">
-                            <span class="text-sm text-gray-500">Total</span>
-                            <div class="text-2xl font-extrabold text-gray-900">
+                            <span class="text-sm text-gray-500">Cart Total</span>
+                            <div class="text-xl font-bold text-gray-700">
                                 LKR <span id="cart-total">0.00</span>
+                            </div>
+                            <span class="text-sm text-gray-500 mt-2 block">Grand Total</span>
+                            <div class="text-2xl font-extrabold text-gray-900">
+                                LKR <span id="grand-total">0.00</span>
                             </div>
                         </div>
                     </div>
@@ -76,6 +80,14 @@
                         <div id="search-results"
                             class="absolute z-20 bg-white border rounded-lg w-full mt-1 hidden shadow-xl max-h-56 overflow-y-auto">
                         </div>
+                    </div>
+
+                    {{-- Discount --}}
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Discount (LKR)</label>
+                        <input type="number" id="discount" step="0.01" min="0" value=""
+                            class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                            placeholder="0.00">
                     </div>
 
                     {{-- Payment Method --}}
@@ -140,6 +152,13 @@
                 <div class="text-center mb-4">
                     <p class="text-xs text-gray-400 uppercase tracking-wide mb-0.5">Total Paid</p>
                     <p class="text-4xl font-extrabold text-gray-900">LKR <span id="modal-total">0.00</span></p>
+                </div>
+
+                {{-- Discount display --}}
+                <div id="modal-discount-row" class="hidden text-center mb-4">
+                    <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2 py-1 rounded">
+                        Discount Applied: <span id="modal-discount"></span>
+                    </span>
                 </div>
 
                 {{-- Cash detail --}}
@@ -287,10 +306,15 @@
 
         // ── Change calc ────────────────────────────────────────────────────
         document.getElementById('tendered').addEventListener('input', updateChange);
+        document.getElementById('discount').addEventListener('input', updateChange);
         function updateChange() {
-            const total    = parseFloat(document.getElementById('cart-total').textContent) || 0;
+            const cartTotal = parseFloat(document.getElementById('cart-total').textContent) || 0;
+            const discount  = parseFloat(document.getElementById('discount').value) || 0;
+            const grandTotal = Math.max(0, cartTotal - discount);
+            document.getElementById('grand-total').textContent = grandTotal.toFixed(2);
+
             const tendered = parseFloat(document.getElementById('tendered').value) || 0;
-            const change   = tendered - total;
+            const change   = tendered - grandTotal;
             document.getElementById('change-display').textContent = change >= 0 ? change.toFixed(2) : '0.00';
         }
 
@@ -455,16 +479,20 @@
 
         // ── Complete Sale ──────────────────────────────────────────────────
         document.getElementById('complete-sale').addEventListener('click', function () {
-            const total = parseFloat(document.getElementById('cart-total').textContent) || 0;
-            if (total <= 0) { alert('Cart is empty!'); return; }
+            const cartTotal = parseFloat(document.getElementById('cart-total').textContent) || 0;
+            const discount  = parseFloat(document.getElementById('discount').value) || 0;
+            const grandTotal = Math.max(0, cartTotal - discount);
+
+            if (cartTotal <= 0) { alert('Cart is empty!'); return; }
+            if (discount > cartTotal) { alert('Discount cannot exceed cart total!'); return; }
 
             const paymentMethod = currentPayment;
             const tendered = paymentMethod === 'cash'
                 ? (parseFloat(document.getElementById('tendered').value) || 0)
                 : 0;
 
-            if (paymentMethod === 'cash' && tendered < total) {
-                alert('Amount tendered is less than total!');
+            if (paymentMethod === 'cash' && tendered < grandTotal) {
+                alert('Amount tendered is less than the grand total!');
                 return;
             }
 
@@ -475,7 +503,7 @@
             fetch('{{ route("pos.complete") }}', {
                 method: 'POST',
                 headers: HDRS,
-                body: JSON.stringify({ payment_method: paymentMethod, amount_tendered: tendered }),
+                body: JSON.stringify({ payment_method: paymentMethod, amount_tendered: tendered, discount: discount }),
             })
             .then(r => {
                 // Always parse as JSON — PosController guarantees JSON even on error
@@ -494,6 +522,13 @@
                 lastSaleId = data.sale_id;
                 document.getElementById('modal-ref').textContent   = data.sale_ref;
                 document.getElementById('modal-total').textContent = data.total;
+
+                if (parseFloat(data.discount) > 0) {
+                    document.getElementById('modal-discount').textContent = 'LKR ' + data.discount;
+                    document.getElementById('modal-discount-row').classList.remove('hidden');
+                } else {
+                    document.getElementById('modal-discount-row').classList.add('hidden');
+                }
 
                 if (paymentMethod === 'cash') {
                     document.getElementById('modal-cash').textContent   = 'LKR ' + data.tendered;
@@ -526,6 +561,7 @@
                 // Clear cart display for next sale
                 renderCart({ items: [], total: 0 });
                 document.getElementById('tendered').value = '';
+                document.getElementById('discount').value = '';
                 document.getElementById('change-display').textContent = '0.00';
             })
             .catch(err => {

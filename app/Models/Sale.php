@@ -11,6 +11,7 @@ class Sale extends Model
     protected $fillable = [
         'user_id',
         'total',
+        'discount',
         'payment_method',
         'amount_tendered',
         'change'

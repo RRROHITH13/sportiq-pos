@@ -303,7 +303,11 @@ class PrinterService
             $p->text(self::DIV_RECEIPT . "\n");
 
             // Subtotal line (normal size)
-            $p->text(sprintf("%-38s %9s\n", 'Sub-total', number_format($sale->total, 2)));
+            $p->text(sprintf("%-38s %9s\n", 'Sub-total', number_format($sale->total + $sale->discount, 2)));
+
+            if ($sale->discount > 0) {
+                $p->text(sprintf("%-38s %9s\n", 'Discount', '-' . number_format($sale->discount, 2)));
+            }
 
             // Double-width TOTAL — 24 printable cols: %-11s %12s = 23
             $p->setEmphasis(true);
